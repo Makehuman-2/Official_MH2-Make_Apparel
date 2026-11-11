@@ -43,7 +43,8 @@ def _distance(co1, co2):
 
 class _VertexMatch():
 
-    def __init__(self, clothesVertexIndex, clothesVertexX, clothesVertexY, clothesVertexZ):
+    def __init__(self, clothesVertexIndex, clothesVertexX, clothesVertexY, clothesVertexZ, optimize):
+        self.optimize = optimize
         self.index = clothesVertexIndex
         self.exactMatch = None
         self.closestBaseVertexIndices = [-1, -1, -1]
@@ -135,7 +136,7 @@ class MakeApparel():
         self.exportAuthor = author
         self.exportDescription = description
         self.scales = [1.0, 1.0, 1.0]           # x_scale, y_scale, z_scale
-        self.isTriangle = False                 # used for meshes with exact 3 vertices
+        self.nonTriangle = 0                 # used for meshes with exact 3 vertices
         self.deleteVerticesOutput = ""
         self.clothesmesh.getAdditionalIndices() 
         self.clothesmesh.getUVforExport()       # method to assign UVs to mesh
@@ -163,7 +164,7 @@ class MakeApparel():
         if len(self.meshConfig) == 0:
             return False, "Cannot open configuration file for " + self.baseMeshType
 
-        if self.bodyPart != "identity" and self.bodyPart not in  self.meshConfig["dimensions"]:                 # check if we have the scalings
+        if self.bodyPart != "identity" and self.bodyPart not in  self.meshConfig["dimensions"]:  # check if we have the scalings
             return False, "Cannot evaluate offsets for " + self.bodyPart
 
         # also the groups have been tested we should avoid going on with an unknown group
@@ -174,7 +175,7 @@ class MakeApparel():
 
         # in case of a mesh with only three vertices to follow, no additional work
         #
-        if self.isTriangle is False:
+        if self.nonTriangle > 0:
             self.findBestFaces()
             self.findExactNeighbors()
 
@@ -230,12 +231,11 @@ class MakeApparel():
         for vgroupIdx in self.clothesmesh.vertexGroupNames.keys():
             vgroupName = self.clothesmesh.vertexGroupNames[vgroupIdx]
             clothesVertices = self.clothesmesh.vertexGroupVertices[vgroupIdx]
-            self.isTriangle = False
 
             # skip empty groups on clothes
             #
             if len(clothesVertices) == 0:
-                next
+                continue
 
             # determine kd tree, also delivers number of vertices per group
             # 3 means triangle group, then an array is given
@@ -255,12 +255,8 @@ class MakeApparel():
                 if area < 0.0001:
                     return False, "Group " + vgroupName + ": The vertices create a triangle smaller than 0.0001, this will result in bad geometry"
 
-                # mark it a triangle to avoid further calculations
-                #
-                self.isTriangle = True
-
                 for vertex in clothesVertices:
-                    vertexMatch = _VertexMatch(vertex[0], vertex[1], vertex[2], vertex[3])  # idx x y z
+                    vertexMatch = _VertexMatch(vertex[0], vertex[1], vertex[2], vertex[3], False)  # idx x y z
                     hCoord = []
                     j = 0
                     for vert in kdtree:     # an array in this case
@@ -271,9 +267,10 @@ class MakeApparel():
                     self.vertexMatches[vertex[0]] = vertexMatch             # put element to predefined location
                 continue
 
+            self.nonTriangle += 1
             for vertex in clothesVertices:
                 # Find the closest 3 vertices, we consider 0.0001 as an exact match
-                vertexMatch = _VertexMatch(vertex[0], vertex[1], vertex[2], vertex[3])  # idx x y z
+                vertexMatch = _VertexMatch(vertex[0], vertex[1], vertex[2], vertex[3], True)  # idx x y z
                 hCoord = []
                 j = 0
                 exact = False
@@ -298,7 +295,7 @@ class MakeApparel():
 
             # exact matches stay as they are
             #
-            if vm.exactMatch is not None:
+            if vm.exactMatch is not None or vm.optimize is False:
                 continue
 
             # check if the vertices already form a polygon, then no change is needed, this avoids that we take different vertices from this
@@ -381,7 +378,7 @@ class MakeApparel():
             #
             # only  consider faces not bound to a single vertex
             #
-            if vm.exactMatch is not None:
+            if vm.exactMatch is not None or vm.optimize is False:
                 continue
 
             # edge neighbors
