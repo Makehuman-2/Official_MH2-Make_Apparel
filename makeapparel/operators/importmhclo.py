@@ -40,11 +40,7 @@ class import_mhclo:
 
         # Figure out an appropriate fallback scale in case scale isn't set explicitly in mhclo
         # Use 1.0 if not set as attribute on base, otherwise use the attribute from base
-        fallback_scale = 1.0
-        if base and hasattr(base, "MhScaleFactor") and base.MhScaleFactor:
-            fallback_scale = base.MhScaleFactor
-
-        s0 = s1 = s2 = fallback_scale
+        s0 = s1 = s2 = 1.0
 
         if self.xs is not None and self.ys is not None and self.zs is not None:
 
@@ -57,9 +53,9 @@ class import_mhclo:
 
             # get sizes
             #
-            s0 = abs(hverts[self.xs[0]].co[0] - hverts[self.xs[1]].co[0]) / self.xs[2]
-            s2 = abs(hverts[self.ys[0]].co[2] - hverts[self.ys[1]].co[2]) / self.ys[2]
-            s1 = abs(hverts[self.zs[0]].co[1] - hverts[self.zs[1]].co[1]) / self.zs[2]
+            s0 = abs(hverts[self.xs[0]].co.x - hverts[self.xs[1]].co.x) / self.xs[2]
+            s1 = abs(hverts[self.ys[0]].co.y - hverts[self.ys[1]].co.y) / self.ys[2]
+            s2 = abs(hverts[self.zs[0]].co.z - hverts[self.zs[1]].co.z) / self.zs[2]
 
         dverts = self.clothes.data.vertices
 
@@ -72,12 +68,12 @@ class import_mhclo:
             if n1 >= hl or n2 > hl or n3 >= hl:
                 continue
 
-            offset = [s["offsets"][0]*s0, s["offsets"][1]*s1, s["offsets"][2]*s2]
-            dverts[n].co = \
-                s["weights"][0] * hverts[n1].co + \
-                s["weights"][1] * hverts[n2].co + \
-                s["weights"][2] * hverts[n3].co + \
-                Vector(offset)
+            #offset = [s["offsets"][0]*s0, s["offsets"][1]*s1, s["offsets"][2]*s2]
+            offset = [s["offsets"][0]*s0, s["offsets"][2]*s2, s["offsets"][1]*s1]
+            w = s["weights"]
+            dverts[n].co.x = w[0] * hverts[n1].co.x +  w[1] * hverts[n2].co.x + w[2] * hverts[n3].co.x + offset[0]
+            dverts[n].co.z = w[0] * hverts[n1].co.y +  w[1] * hverts[n2].co.y + w[2] * hverts[n3].co.y + offset[1]
+            dverts[n].co.y = -(w[0] * hverts[n1].co.z +  w[1] * hverts[n2].co.z + w[2] * hverts[n3].co.z) + offset[2]
 
         # if delete_verts is existing, create a group on the body
         #
