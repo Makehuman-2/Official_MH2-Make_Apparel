@@ -4,6 +4,7 @@
 import bpy
 import os
 from .markasbase import markAsBase
+from .preparegroups import prepareGroups
 
 class MHC_OT_Predefined(bpy.types.Operator):
     """load predefined meshes from blend-file"""
@@ -35,6 +36,7 @@ class MHC_OT_Predefined(bpy.types.Operator):
         if newObj is not None:
             context.view_layer.objects.active = newObj
             text = markAsBase(context)
+            prepareGroups(context)
             if hasattr(bpy.context.scene, "MhScaleMode"):
                 bpy.context.scene.MhScaleMode = "DECIMETER"
             self.report({'INFO'}, text)

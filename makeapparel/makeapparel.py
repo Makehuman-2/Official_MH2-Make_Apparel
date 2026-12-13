@@ -76,6 +76,8 @@ class MHC_PT_MakeApparelPanel(bpy.types.Panel):
                     baseBox.prop(scn, 'MH_predefinedMeshes')
                     baseBox.operator("makeapparel.importpredef", text="Import predefined base")
                 baseBox.operator("makeapparel.importbase", text="Import base (.obj)")
+            else:
+                baseBox.operator("makeapparel.assign_attributes", text="Assign groups and colors.")
 
             baseBox.operator("makeapparel.mark_as_base", text="Mark as base")
             baseBox.operator("makeapparel.check_base", text="Check base")

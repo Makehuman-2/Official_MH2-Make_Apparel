@@ -25,6 +25,32 @@ def EvaluateScalingCallback(self, context):
                 cnt += 1
     return (_extractScaling)
 
+def createGroupIfEmpty(context):
+    if not hasattr (context, "object"):
+        return False,"no object in context, no groups created on clothes."
+    baseObj = None
+    for obj in context.scene.objects:
+        if hasattr(obj, "MhObjectType"):
+            if obj.MhObjectType == "Basemesh":
+                baseObj = obj
+                break
+    if baseObj is None:
+        return False,"base object not found, no groups created on clothes."
+    (meshtype, jlines) = _loadMeshJson(baseObj)
+    obj = context.active_object
+    if obj.MhRigid in jlines["rigid"]:
+        gname = jlines["rigid"][obj.MhRigid]
+        vgroup = obj.vertex_groups.get(gname)
+        if vgroup is None:
+            vgroup = obj.vertex_groups.new(name=gname)
+            if  len(obj.vertex_groups) == 1:
+                all_indices = range(len(obj.data.vertices))
+                vgroup.add(all_indices, 1.0, 'REPLACE')
+                return True, "Group " + gname + " created, all vertices assigned."
+            else:
+                return True, "Group " + gname + " created, but no vertices assigned (multiple groups available)"
+        return False, "Group " + gname + " not found."
+
 def EvaluateRigidCallback(self, context):
     _rigids = []
 
@@ -106,6 +132,10 @@ class MHC_OT_GetRigid(bpy.types.Operator):
 
     def execute(self, context):
         context.active_object.MhRigid =  self.rigid
-        self.report({'INFO'}, "Rigid will use " + self.rigid)
+        success, text = createGroupIfEmpty(context)
+        if success:
+            self.report({'INFO'}, "Rigid will use " + self.rigid + " " + text)
+        else:
+            self.report({'ERROR'}, "Rigid will use " + self.rigid + " " + text)
         context.area.tag_redraw()
         return {'FINISHED'}

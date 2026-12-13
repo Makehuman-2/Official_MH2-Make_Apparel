@@ -16,6 +16,7 @@ from .deletehelper import MHC_OT_DeleteHelper
 from .tagselector import MHC_OT_TagSelector
 from .importpredef import MHC_OT_Predefined
 from .offsetscaling import MHC_OT_GetOffsetScaling, MHC_OT_GetRigid
+from .preparegroups import MHC_OT_AssignAttributes
 
 OPERATOR_CLASSES = [
     MHC_OT_ExtractClothesOperator,
@@ -31,6 +32,7 @@ OPERATOR_CLASSES = [
     MHC_OT_TagSelector,
     MHC_OT_Predefined,
     MHC_OT_GetOffsetScaling,
+    MHC_OT_AssignAttributes,
     MHC_OT_GetRigid
 ]
 
@@ -48,6 +50,7 @@ __all__ = [
     "MHC_OT_TagSelector",
     "MHC_OT_Predefined",
     "MHC_OT_GetOffsetScaling",
+    "MHC_OT_AssignAttributes",
     "MHC_OT_GetRigid",
     "OPERATOR_CLASSES"
 ]
