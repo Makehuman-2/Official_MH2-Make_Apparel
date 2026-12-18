@@ -38,6 +38,8 @@ def createGroupIfEmpty(context):
         return False,"base object not found, no groups created on clothes."
     (meshtype, jlines) = _loadMeshJson(baseObj)
     obj = context.active_object
+    if obj.MhRigid == "not rigid":
+        return True, "not rigid selected"
     if obj.MhRigid in jlines["rigid"]:
         gname = jlines["rigid"][obj.MhRigid]
         vgroup = obj.vertex_groups.get(gname)
@@ -50,6 +52,7 @@ def createGroupIfEmpty(context):
             else:
                 return True, "Group " + gname + " created, but no vertices assigned (multiple groups available)"
         return False, "Group " + gname + " not found."
+    return False, "Group " + str(obj.MhRigid) + " not found."
 
 def EvaluateRigidCallback(self, context):
     _rigids = []
